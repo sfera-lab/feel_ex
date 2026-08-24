@@ -4,7 +4,7 @@ defmodule FeelEx.MixProject do
   def project do
     [
       app: :feel_ex,
-      version: "0.2.0",
+      version: "0.3.0-dev.1",
       elixir: "~> 1.15",
       erlc_paths: ["priv"],
       test_coverage: [tool: ExCoveralls],
