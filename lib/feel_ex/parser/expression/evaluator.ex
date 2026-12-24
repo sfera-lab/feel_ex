@@ -1,7 +1,22 @@
 defmodule FeelEx.Expression.Evaluator do
+  @moduledoc """
+  Evaluates the abstract syntax tree of an expression.
+  """
   require Logger
   alias FeelEx.{Expression, Functions, Value, Helper}
 
+  @doc """
+  Evaluates an expression against a context, which maps variable names (atoms) to values.
+
+  Names which are not in the context evaluate to null. Calling an unknown function, or
+  a function with arguments it does not accept, logs a warning and evaluates to null.
+
+  ## Examples
+
+      iex> expression = FeelEx.Parser.parse_expression(FeelEx.Lexer.tokens("a + 2"))
+      iex> FeelEx.Expression.Evaluator.evaluate(expression, %{a: 1})
+      %FeelEx.Value{value: 3, type: :number}
+  """
   @spec evaluate(Expression.t(), map()) :: Value.t() | [Value.t()]
   def evaluate(
         %Expression{
@@ -400,6 +415,15 @@ defmodule FeelEx.Expression.Evaluator do
     get_range_list(evaluate(first_bound, context), evaluate(second_bound, context))
   end
 
+  @doc """
+  Extracts the Elixir terms from a list of FeelEx values.
+
+  ## Examples
+
+      iex> FeelEx.Expression.Evaluator.filter_iteration_context(FeelEx.Value.new([1, 2]))
+      [1, 2]
+  """
+  @spec filter_iteration_context([Value.t()]) :: [term()]
   def filter_iteration_context(list) when is_list(list) do
     Enum.map(list, fn %Value{value: value} ->
       value

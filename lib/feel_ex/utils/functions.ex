@@ -1498,6 +1498,19 @@ defmodule FeelEx.Functions do
     Value.new(Duration.from_iso8601!(duration))
   end
 
+  @doc """
+  Converts a string to the first temporal value it can be parsed as: date, time, date-time or
+  duration. If it is none of these, FeelEx's null value is returned.
+
+  This is what the `@` notation uses, for example `@"2024-01-01"`.
+
+  ## Examples
+
+      iex> FeelEx.Functions.string_transformation(FeelEx.Value.new("2024-01-01"))
+      %FeelEx.Value{value: ~D[2024-01-01], type: :date}
+      iex> FeelEx.Functions.string_transformation(FeelEx.Value.new("P1D"))
+      %FeelEx.Value{value: %Duration{day: 1}, type: :days_time_duration}
+  """
   def string_transformation(%Value{type: :string, value: _string} = value) do
     functions = [
       &date/1,
@@ -2276,6 +2289,14 @@ defmodule FeelEx.Functions do
     |> Enum.map(fn {k, _} -> k end)
   end
 
+  @doc """
+  Flattens nested lists into a single list.
+
+  ## Examples
+
+      iex> FeelEx.Functions.flatten(FeelEx.Value.new([1, [2]]))
+      [%FeelEx.Value{value: 1, type: :number}, %FeelEx.Value{value: 2, type: :number}]
+  """
   def flatten(list) when is_list(list) do
     List.flatten(list)
   end

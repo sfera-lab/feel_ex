@@ -1,7 +1,33 @@
 defmodule FeelEx.UnaryParser do
+  @moduledoc """
+  Used to get an abstract syntax tree of a unary test given a sequence of tokens.
+
+  A unary test is rewritten as an ordinary expression on the input value, which is
+  available under the name `?`:
+
+  - `< 5` becomes `? < 5`.
+  - `[2..5)` becomes `? >= 2 and ? < 5`.
+  - `5` becomes `? = 5`.
+  - `not(5)` becomes `not(? = 5)`.
+  - A test which already contains `?` is parsed as it is.
+
+  Tests separated by commas are joined with `or`.
+  """
   require Logger
   alias FeelEx.{Token, Parser, Helper, Expression}
 
+  @doc """
+  Builds the syntax tree of a unary test from its tokens.
+
+  Comment tokens must be removed beforehand.
+
+  ## Examples
+
+      iex> expression = FeelEx.UnaryParser.parse_unary_expression(FeelEx.Lexer.tokens("< 5"))
+      iex> expression.child.type
+      :lt
+  """
+  @spec parse_unary_expression([Token.t()]) :: Expression.t()
   def parse_unary_expression(tokens) do
     tokens =
       if List.last(tokens).type == :eof do
@@ -65,6 +91,7 @@ defmodule FeelEx.UnaryParser do
     )
   end
 
+  @doc false
   def do_parse_unary_expression([%Token{type: type} | _] = tokens)
       when type in [
              :geq,

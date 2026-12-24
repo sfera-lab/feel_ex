@@ -12,6 +12,17 @@ defmodule FeelEx.Lexer do
   @states_excluding_error_state States.states_excluding_error_state()
   @transition_table States.transition_table()
 
+  @doc """
+  Splits a program into a list of tokens, always ending with an `:eof` token.
+
+  Comments are returned as tokens too. An error is raised if a part of the program is not
+  a valid token.
+
+  ## Examples
+
+      iex> FeelEx.Lexer.tokens("1 + a") |> Enum.map(& &1.type)
+      [:int, :add, :name, :eof]
+  """
   @spec tokens(String.t()) :: [Token.t()]
   def tokens(program) when is_binary(program) do
     current_token = next_token(program, 0, 1)

@@ -6,6 +6,17 @@ defmodule FeelEx.Parser do
 
   alias FeelEx.{Helper, Token, Expression}
 
+  @doc """
+  Builds the syntax tree of an expression from its tokens.
+
+  Comment tokens must be removed beforehand.
+
+  ## Examples
+
+      iex> expression = FeelEx.Parser.parse_expression(FeelEx.Lexer.tokens("1 + 2"))
+      iex> expression.child.type
+      :add
+  """
   @spec parse_expression([Token.t()]) :: Expression.t()
   def parse_expression(tokens) do
     do_parse_expression_first(tokens, -1)

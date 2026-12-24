@@ -16,6 +16,10 @@ def deps do
 end
 ```
 
+# Contributing
+
+See the [contributing guide](CONTRIBUTING.md) for how to set up the project, run the tests and propose changes.
+
 # Data types
 
 ## Null

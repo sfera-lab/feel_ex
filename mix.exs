@@ -12,7 +12,9 @@ defmodule FeelEx.MixProject do
       compilers: [:yecc, :leex] ++ Mix.compilers(),
       start_permanent: Mix.env() == :prod,
       deps: deps(),
-      package: package()
+      package: package(),
+      source_url: "https://github.com/ExSemantic/feel_ex",
+      docs: docs()
     ]
   end
 
@@ -38,10 +40,17 @@ defmodule FeelEx.MixProject do
     "Business oriented language based on FEEL in Elixir."
   end
 
+  defp docs() do
+    [
+      main: "readme",
+      extras: ["README.md", "CONTRIBUTING.md"]
+    ]
+  end
+
   defp package() do
     [
       # These are the default files included in the package
-      files: ~w(lib mix.exs README.md CHANGELOG.md),
+      files: ~w(lib mix.exs README.md CHANGELOG.md CONTRIBUTING.md),
       links: %{"GitHub" => "https://github.com/ExSemantic/feel_ex"},
       licenses: ["Apache-2.0"],
       source_url: "https://github.com/ExSemantic/feel_ex",
