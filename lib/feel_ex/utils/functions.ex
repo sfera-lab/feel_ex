@@ -1754,7 +1754,7 @@ defmodule FeelEx.Functions do
 
       true ->
         Logger.warning(
-          "Failed to invoke function 'product': expected number but found '#{inspect(non_number)}'"
+          "Failed to invoke function 'mean': expected number but found '#{inspect(non_number)}'"
         )
 
         Value.new(nil)
@@ -1788,7 +1788,7 @@ defmodule FeelEx.Functions do
 
       true ->
         Logger.warning(
-          "Failed to invoke function 'product': expected number but found '#{inspect(non_number)}'"
+          "Failed to invoke function 'median': expected number but found '#{inspect(non_number)}'"
         )
 
         Value.new(nil)
@@ -1826,7 +1826,7 @@ defmodule FeelEx.Functions do
 
       true ->
         Logger.warning(
-          "Failed to invoke function 'product': expected number but found '#{inspect(non_number)}'"
+          "Failed to invoke function 'stddev': expected number but found '#{inspect(non_number)}'"
         )
 
         Value.new(nil)
@@ -1861,7 +1861,7 @@ defmodule FeelEx.Functions do
 
       true ->
         Logger.warning(
-          "Failed to invoke function 'product': expected number but found '#{inspect(non_number)}'"
+          "Failed to invoke function 'mode': expected number but found '#{inspect(non_number)}'"
         )
 
         Value.new(nil)
@@ -1909,7 +1909,7 @@ defmodule FeelEx.Functions do
 
       true ->
         Logger.warning(
-          "Failed to invoke function 'product': expected boolean but found '#{inspect(non_boolean)}'"
+          "Failed to invoke function 'all': expected boolean but found '#{inspect(non_boolean)}'"
         )
 
         Value.new(nil)
@@ -1945,7 +1945,7 @@ defmodule FeelEx.Functions do
 
       true ->
         Logger.warning(
-          "Failed to invoke function 'product': expected boolean but found '#{inspect(non_boolean)}'"
+          "Failed to invoke function 'any': expected boolean but found '#{inspect(non_boolean)}'"
         )
 
         Value.new(nil)
