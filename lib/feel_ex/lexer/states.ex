@@ -1,24 +1,17 @@
 defmodule FeelEx.Lexer.States do
-  require Logger
-
   def start_state do
-    Logger.info("Setting start state")
     :state_0
   end
 
   def bad_state do
-    Logger.info("Setting bad state")
     :state_bad
   end
 
   def error_state do
-    Logger.info("Setting error state")
     :state_error
   end
 
   def states do
-    Logger.info("Setting states")
-
     [
       :state_0,
       :state_1,
@@ -48,8 +41,6 @@ defmodule FeelEx.Lexer.States do
   end
 
   def final_states do
-    Logger.info("Setting final states")
-
     [
       :state_1,
       :state_2,
@@ -71,13 +62,10 @@ defmodule FeelEx.Lexer.States do
   end
 
   def states_excluding_error_state do
-    Logger.info("Setting states excluding error state")
     states() -- [error_state()]
   end
 
   def transition_table do
-    Logger.info("Setting transition table")
-
     %{
       dot: [
         state_0: :state_3,

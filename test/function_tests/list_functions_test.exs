@@ -1,6 +1,20 @@
 defmodule FeelEx.ListFunctionTests do
   use ExUnit.Case
+  import ExUnit.CaptureLog
   alias FeelEx.Value
+
+  describe "failure warnings" do
+    for name <- ~w(sum product mean median stddev mode all any) do
+      test "#{name} names itself when given an invalid element" do
+        log =
+          capture_log(fn ->
+            assert FeelEx.evaluate(unquote(name) <> "([\"a\", \"b\"])") == Value.new(nil)
+          end)
+
+        assert log =~ "Failed to invoke function '#{unquote(name)}'"
+      end
+    end
+  end
 
   describe "max(list)" do
     test "max(list of numbers)" do
