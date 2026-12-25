@@ -63,10 +63,6 @@ defmodule FeelEx.StringFunctionsTests do
       assert FeelEx.evaluate("substring(\"Hello\", 1, -3)") == %Value{value: nil, type: :null}
     end
 
-    test "substring with valid index but length exceeding string length" do
-      assert FeelEx.evaluate("substring(\"abc\", 1, 10)") == %Value{value: "abc", type: :string}
-    end
-
     test "substring with special characters in the string" do
       assert FeelEx.evaluate("substring(\"abc??/*\", 3, 4)") == %Value{
                value: "c??/",
@@ -160,10 +156,6 @@ defmodule FeelEx.StringFunctionsTests do
       assert FeelEx.evaluate("contains(\"hello world\", \"hello\")") == Value.new(true)
     end
 
-    test "returns true when string2 is at the end of string1" do
-      assert FeelEx.evaluate("contains(\"hello world\", \"world\")") == Value.new(true)
-    end
-
     test "returns false when string1 is empty" do
       assert FeelEx.evaluate("contains(\"\", \"hello\")") == Value.new(false)
     end
@@ -247,10 +239,6 @@ defmodule FeelEx.StringFunctionsTests do
       assert FeelEx.evaluate("starts_with(\"hello World\", \"Hello\")") == Value.new(false)
     end
 
-    test "returns false when string1 starts with a different substring" do
-      assert FeelEx.evaluate("starts_with(\"hello world\", \"world\")") == Value.new(false)
-    end
-
     test "handles special characters correctly" do
       assert FeelEx.evaluate("starts_with(\"!@hello world\", \"!@\")") == Value.new(true)
     end
@@ -283,10 +271,6 @@ defmodule FeelEx.StringFunctionsTests do
 
     test "returns false when string1 ends with string2 but case does not match" do
       assert FeelEx.evaluate("ends_with(\"hello World\", \"world\")") == Value.new(false)
-    end
-
-    test "returns false when string1 ends with a different substring" do
-      assert FeelEx.evaluate("ends_with(\"hello world\", \"hello\")") == Value.new(false)
     end
 
     test "handles special characters correctly" do

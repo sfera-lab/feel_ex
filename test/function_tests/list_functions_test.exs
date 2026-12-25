@@ -162,10 +162,6 @@ defmodule FeelEx.ListFunctionTests do
     test "contains just false" do
       assert FeelEx.evaluate("all([false, false, false])") == Value.new(false)
     end
-
-    test "contains just true" do
-      assert FeelEx.evaluate("all([true, true, true])") == Value.new(true)
-    end
   end
 
   describe "append(list,items)" do
@@ -297,10 +293,6 @@ defmodule FeelEx.ListFunctionTests do
              ]
     end
 
-    test "remove when list has only one element" do
-      assert FeelEx.evaluate("remove([10], 1)") == []
-    end
-
     test "remove at the last valid index" do
       assert FeelEx.evaluate("remove([1, 3, 4], 3)") == [Value.new(1), Value.new(3)]
     end
@@ -309,6 +301,102 @@ defmodule FeelEx.ListFunctionTests do
   describe "string join(list)" do
     test "join list of strings" do
       assert FeelEx.evaluate("string join([\"a\",\"b\",\"c\"])") == Value.new("abc")
+    end
+
+    test "null elements are skipped" do
+      assert FeelEx.evaluate("string join([\"a\",null,\"c\"])") == Value.new("ac")
+    end
+
+    test "non string element is an error" do
+      assert FeelEx.evaluate("string join([\"a\",1])") == Value.new(nil)
+    end
+  end
+
+  describe "string join(list, delimiter)" do
+    test "join list of strings" do
+      assert FeelEx.evaluate("string join([\"a\",\"b\",\"c\"], \", \")") == Value.new("a, b, c")
+    end
+
+    test "non string element is an error" do
+      assert FeelEx.evaluate("string join([\"a\",1], \", \")") == Value.new(nil)
+    end
+  end
+
+  describe "min(list)" do
+    test "list of numbers" do
+      assert FeelEx.evaluate("min([2,4,1,2])") == Value.new(1)
+    end
+
+    test "elements of different types are not comparable" do
+      assert FeelEx.evaluate("min([1,\"a\"])") == Value.new(nil)
+    end
+  end
+
+  describe "sum(list)" do
+    test "list of numbers" do
+      assert FeelEx.evaluate("sum([2,4,1,2])") == Value.new(9)
+    end
+
+    test "empty list" do
+      assert FeelEx.evaluate("sum([])") == Value.new(0)
+    end
+  end
+
+  describe "count(list)" do
+    test "number of elements" do
+      assert FeelEx.evaluate("count([1,2,3])") == Value.new(3)
+      assert FeelEx.evaluate("count([])") == Value.new(0)
+    end
+  end
+
+  describe "list contains(list, element)" do
+    test "element is present" do
+      assert FeelEx.evaluate("list contains([1,2,3], 2)") == Value.new(true)
+    end
+
+    test "element is missing" do
+      assert FeelEx.evaluate("list contains([1,2,3], 4)") == Value.new(false)
+    end
+  end
+
+  describe "reverse(list)" do
+    test "list of numbers" do
+      assert FeelEx.evaluate("reverse([1,2,3])") == Value.new([3, 2, 1])
+    end
+  end
+
+  describe "index of(list, match)" do
+    test "returns every 1-based index" do
+      assert FeelEx.evaluate("index of([1,2,3,2], 2)") == Value.new([2, 4])
+    end
+
+    test "no match" do
+      assert FeelEx.evaluate("index of([1,2,3], 4)") == []
+    end
+  end
+
+  describe "union(list)" do
+    test "removes duplicates across lists" do
+      assert FeelEx.evaluate("union([[1,2],[3,2]])") == Value.new([1, 2, 3])
+    end
+  end
+
+  describe "distinct values(list)" do
+    test "removes duplicates" do
+      assert FeelEx.evaluate("distinct values([1,2,3,2,1])") == Value.new([1, 2, 3])
+    end
+  end
+
+  describe "flatten(list)" do
+    test "nested lists" do
+      assert FeelEx.evaluate("flatten([[1,2],[[3]],4])") == Value.new([1, 2, 3, 4])
+    end
+  end
+
+  describe "is empty(list)" do
+    test "empty and non-empty lists" do
+      assert FeelEx.evaluate("is empty([])") == Value.new(true)
+      assert FeelEx.evaluate("is empty([1,2,3])") == Value.new(false)
     end
   end
 

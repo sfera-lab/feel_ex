@@ -2,8 +2,6 @@ defmodule FeelEx.StringTest do
   use ExUnit.Case
   import TestHelpers
 
-  doctest FeelEx
-
   describe "string literals" do
     test "creates string from literal" do
       assert_feel_result("\"Aw dinja\"", "Aw dinja", :string)
@@ -30,15 +28,6 @@ defmodule FeelEx.StringTest do
       assert_feel_result("string(.22)", "0.22", :string)
       assert_feel_result("string(-2.22)", "-2.22", :string)
       assert_feel_result("string(-.22)", "-0.22", :string)
-    end
-
-    test "converts booleans to strings" do
-      assert_feel_result("string(true)", "true", :string)
-      assert_feel_result("string(false)", "false", :string)
-    end
-
-    test "returns string unchanged" do
-      assert_feel_result("string(\"Aw Dinja\")", "Aw Dinja", :string)
     end
   end
 

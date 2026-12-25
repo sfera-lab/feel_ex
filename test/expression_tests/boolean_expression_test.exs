@@ -11,7 +11,7 @@ defmodule FeelEx.BooleanExpressionTests do
   end
 
   test "equality of float and integer" do
-    assert %FeelEx.Value{value: true, type: :boolean} == FeelEx.evaluate("3+1=2+2")
+    assert %FeelEx.Value{value: true, type: :boolean} == FeelEx.evaluate("4.0=2+2")
   end
 
   test "equality of list" do
