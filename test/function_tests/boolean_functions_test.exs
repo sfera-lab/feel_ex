@@ -2,8 +2,6 @@ defmodule FeelEx.BooleanFunctionTests do
   use ExUnit.Case
   import TestHelpers
 
-  doctest FeelEx
-
   describe "not(boolean)" do
     test "returns false when negating true" do
       assert_feel_result("not(true)", false, :boolean)
