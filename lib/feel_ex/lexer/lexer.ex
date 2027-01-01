@@ -32,7 +32,7 @@ defmodule FeelEx.Lexer do
         program,
         current_index,
         "",
-        @bad_state,
+        [@bad_state],
         0,
         program_length,
         current_line_number
@@ -143,6 +143,7 @@ defmodule FeelEx.Lexer do
   end
 
   defp is_char_whitespace?(<<10::utf8>>), do: true
+  defp is_char_whitespace?("\r\n"), do: true
   defp is_char_whitespace?(<<32::utf8>>), do: true
   defp is_char_whitespace?(_), do: false
 
@@ -193,6 +194,17 @@ defmodule FeelEx.Lexer do
       message: "Unrecognised lexeme #{inspect(lexeme)} in line #{inspect(current_line_number)}"
   end
 
+  # input ended inside a string or a block comment
+  defp rollback_to_final_state(%{
+         current_state: current_state,
+         lexeme: lexeme,
+         current_line_number: current_line_number
+       })
+       when current_state in [:state_7, :state_8, :state_13, :state_22] do
+    raise ArgumentError,
+      message: "Unrecognised lexeme #{inspect(lexeme)} in line #{inspect(current_line_number)}"
+  end
+
   defp rollback_to_final_state(%{
          current_state: current_state,
          current_index: current_index,
@@ -235,13 +247,17 @@ defmodule FeelEx.Lexer do
     })
   end
 
-  defp increment_line_number_with_line_feed("\n", line_number) when is_integer(line_number) do
+  defp increment_line_number_with_line_feed(symbol, line_number)
+       when symbol in ["\n", "\r\n"] and is_integer(line_number) do
     line_number + 1
   end
 
   defp increment_line_number_with_line_feed(_, line_number) when is_integer(line_number) do
     line_number
   end
+
+  # String.at/2 returns a Windows line ending as a single symbol
+  defp get_transition_type("\r\n"), do: :line_feed
 
   defp get_transition_type(<<x::utf8>>) do
     cond do
@@ -272,6 +288,9 @@ defmodule FeelEx.Lexer do
       x in 97..122 -> :small_a_to_z
       x == 123 -> :opening_brace
       x == 125 -> :closing_brace
+      true -> :other
     end
   end
+
+  defp get_transition_type(_), do: :other
 end
