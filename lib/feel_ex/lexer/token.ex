@@ -28,6 +28,10 @@ defmodule FeelEx.Token do
     %__MODULE__{type: :float, value: lexeme, line_number: line_number}
   end
 
+  def new(%{current_state: :state_5, lexeme: lexeme, current_line_number: line_number}) do
+    %__MODULE__{type: :comment, value: lexeme, line_number: line_number}
+  end
+
   def new(%{current_state: :state_6, lexeme: lexeme, current_line_number: line_number}) do
     %__MODULE__{type: :comment, value: lexeme, line_number: line_number - 1}
   end
@@ -149,6 +153,7 @@ defmodule FeelEx.Token do
 
   defp unescape(string) when is_binary(string) do
     string
-    |> String.replace("\"", "")
+    |> String.slice(1..-2//1)
+    |> String.replace(~r/\\(["\\])/, "\\1")
   end
 end

@@ -32,7 +32,7 @@ defmodule FeelEx.Lexer do
         program,
         current_index,
         "",
-        @bad_state,
+        [@bad_state],
         0,
         program_length,
         current_line_number
@@ -193,6 +193,17 @@ defmodule FeelEx.Lexer do
       message: "Unrecognised lexeme #{inspect(lexeme)} in line #{inspect(current_line_number)}"
   end
 
+  # input ended inside a string or a block comment
+  defp rollback_to_final_state(%{
+         current_state: current_state,
+         lexeme: lexeme,
+         current_line_number: current_line_number
+       })
+       when current_state in [:state_7, :state_8, :state_13, :state_22] do
+    raise ArgumentError,
+      message: "Unrecognised lexeme #{inspect(lexeme)} in line #{inspect(current_line_number)}"
+  end
+
   defp rollback_to_final_state(%{
          current_state: current_state,
          current_index: current_index,
@@ -272,6 +283,9 @@ defmodule FeelEx.Lexer do
       x in 97..122 -> :small_a_to_z
       x == 123 -> :opening_brace
       x == 125 -> :closing_brace
+      true -> :other
     end
   end
+
+  defp get_transition_type(_), do: :other
 end
