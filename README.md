@@ -137,8 +137,6 @@ iex> FeelEx.evaluate("duration(\"PT2H\")")
 %FeelEx.Value{value: %Duration{hour: 2}, type: :days_time_duration}
 iex> FeelEx.evaluate("duration(\"PT30M\")")
 %FeelEx.Value{value: %Duration{minute: 30}, type: :days_time_duration}
-iex> FeelEx.evaluate("duration(\"  P1DT6H\")")
-%FeelEx.Value{value: %Duration{day: 1, hour: 6}, type: :days_time_duration}
 iex> FeelEx.evaluate("@\"P4D\"")
 %FeelEx.Value{value: %Duration{day: 4}, type: :days_time_duration}
 iex> FeelEx.evaluate("@\"PT2H\"")
@@ -243,22 +241,22 @@ An expression can contain comments to explain it and give it more context. `//` 
 
 ```elixir
 iex> program =
-"""
-// returns the last item
-[1,2,3,4][-1]
-"""
+...> """
+...> // returns the last item
+...> [1,2,3,4][-1]
+...> """
 iex> FeelEx.evaluate(program)
 %FeelEx.Value{value: 4, type: :number}
 ```
 
 ```elixir
-program =
-"""
-/*
- * returns the last item
- */
-[1,2,3,4][-1]
-"""
+iex> program =
+...> """
+...> /*
+...>  * returns the last item
+...>  */
+...> [1,2,3,4][-1]
+...> """
 iex> FeelEx.evaluate(program)
 %FeelEx.Value{value: 4, type: :number}
 ```
@@ -300,7 +298,7 @@ Converting datatypes to string
 
 ```elixir
 iex> FeelEx.evaluate("string(null)")
-%FeelEx.Value{value: "null", type: :string}
+%FeelEx.Value{value: nil, type: :null}
 ```
 
 #### string (idempotent)
@@ -360,7 +358,8 @@ iex> FeelEx.evaluate("string(time(\"11:45:30+02:00\"))")
 iex> FeelEx.evaluate("string(time(\"11:45:30+02:00\"))")
 %FeelEx.Value{value: "11:45:30+02:00", type: :string}
 
-iex> FeelEx.evaluate("string(time(\"10:31:10@Europe/Paris\"))") %FeelEx.Value{value: "10:31:10@Europe/Paris", type: :string}
+iex> FeelEx.evaluate("string(time(\"10:31:10@Europe/Paris\"))")
+%FeelEx.Value{value: "10:31:10@Europe/Paris", type: :string}
 
 iex> FeelEx.evaluate("string(@\"11:45:30\")")
 %FeelEx.Value{value: "11:45:30",type: :string}
@@ -378,9 +377,11 @@ iex> FeelEx.evaluate("string(@\"10:31:10@Europe/Paris\")")
 #### date-time
 
 ```elixir
-iex> FeelEx.evaluate("string(date and time(\"2015-09-18T10:31:10\"))") %FeelEx.Value{value: "2015-09-18T10:31:10", type: :string}
+iex> FeelEx.evaluate("string(date and time(\"2015-09-18T10:31:10\"))")
+%FeelEx.Value{value: "2015-09-18T10:31:10", type: :string}
 
-iex> FeelEx.evaluate("string(date and time(\"2015-09-18T10:31:10+01:00\"))") %FeelEx.Value{value: "2015-09-18T10:31:10+01:00", type: :string}
+iex> FeelEx.evaluate("string(date and time(\"2015-09-18T10:31:10+01:00\"))")
+%FeelEx.Value{value: "2015-09-18T10:31:10+01:00", type: :string}
 
 iex> FeelEx.evaluate("string(date and time(\"2015-09-18T10:31:10@Europe/Paris\"))")
 %FeelEx.Value{value: "2015-09-18T10:31:10@Europe/Paris", type: :string}
@@ -391,7 +392,8 @@ iex> FeelEx.evaluate("string(@\"2015-09-18T10:31:10\")")
 iex> FeelEx.evaluate("string(@\"2015-09-18T10:31:10+01:00\")")
 %FeelEx.Value{value: "2015-09-18T10:31:10+01:00", type: :string}
 
-iex> FeelEx.evaluate("string(@\"2015-09-18T10:31:10@Europe/Paris\")") %FeelEx.Value{value: "2015-09-18T10:31:10@Europe/Paris", type: :string}
+iex> FeelEx.evaluate("string(@\"2015-09-18T10:31:10@Europe/Paris\")")
+%FeelEx.Value{value: "2015-09-18T10:31:10@Europe/Paris", type: :string}
 ```
 
 #### days-time duration
@@ -403,7 +405,7 @@ iex> FeelEx.evaluate("string(duration(\"P4D\"))")
 iex> FeelEx.evaluate("string(duration(\"PT2H\"))")
 %FeelEx.Value{value: "PT2H", type: :string}
 
-iex> FeelEx.evaluate("string(duration(\"PT30M\"))")\
+iex> FeelEx.evaluate("string(duration(\"PT30M\"))")
 %FeelEx.Value{value: "PT30M", type: :string}
 
 iex> FeelEx.evaluate("string(duration(\"P1DT6H\"))")
@@ -449,18 +451,16 @@ iex> FeelEx.evaluate("string(@\"P1Y6M\")")
 (To fix) order of keys not preserved.
 
 ```elixir
-context =
-"""
-string(
-{
-	a: 1,
-	"b": date and time("2021-01-01T01:00:00"),
-	c: @\"P2Y\"
-}
-)
-"""
-
-
+iex> context =
+...> """
+...> string(
+...> {
+...>   a: 1,
+...>   "b": date and time("2021-01-01T01:00:00"),
+...>   c: @\"P2Y\"
+...> }
+...> )
+...> """
 iex> FeelEx.evaluate(context)
 %FeelEx.Value{value: "{a:1, b:2021-01-01T01:00:00, c: P2Y}", type: :string}
 ```
@@ -513,7 +513,7 @@ iex> FeelEx.evaluate("2/3")
 
 ```elixir
 iex> FeelEx.evaluate("2+3*2")
-%FeelEx.Value{value: 1.0, type: :number}
+%FeelEx.Value{value: 8, type: :number}
 ```
 
 Take a look at these tests: https://github.com/ExSemantic/feel_ex/blob/master/test/expression_tests/number_test.exs for more examples.
@@ -598,13 +598,7 @@ Take a look at these tests: https://github.com/ExSemantic/feel_ex/blob/master/te
 
 ```elixir
 iex> FeelEx.evaluate("{a: 2, b: a*2}.a")
-%FeelEx.Value{
-  value: %{
-    a: %FeelEx.Value{value: 2, type: :number},
-    b: %FeelEx.Value{value: 4, type: :number}
-  },
-  type: :context
-}
+%FeelEx.Value{value: 2, type: :number}
 ```
 
 ## Nested contexts
@@ -847,6 +841,7 @@ iex> FeelEx.evaluate("date(\"2020-04-06\") + duration(\"P1D\")")
 
 ```elixir
 iex> FeelEx.evaluate("duration(\"P1D\")+ date(\"2020-04-06\")")
+%FeelEx.Value{value: ~D[2020-04-07], type: :date}
 ```
 
 ### `<time>+<duration>=<time>`
@@ -855,7 +850,7 @@ iex> FeelEx.evaluate("duration(\"P1D\")+ date(\"2020-04-06\")")
 iex> FeelEx.evaluate("time(\"08:00:00\") + duration(\"PT1H\")")
 %FeelEx.Value{value: ~T[09:00:00], type: :time}
 iex> FeelEx.evaluate("time(\"08:00:00@Europe/Paris\") + duration(\"PT1H\")")
-%FeelEx.Value{value: {~T[09:00:00], "Europe/Paris"}, type: :context}
+%FeelEx.Value{value: {~T[09:00:00], "+01:00", "Europe/Paris"}, type: :time}
 iex> FeelEx.evaluate("time(\"08:00:00+01:00\") + duration(\"PT1H\")")
 %FeelEx.Value{value: {~T[09:00:00], "+01:00"}, type: :time}
 ```
@@ -866,7 +861,7 @@ iex> FeelEx.evaluate("time(\"08:00:00+01:00\") + duration(\"PT1H\")")
 iex> FeelEx.evaluate("duration(\"PT1H\") + time(\"08:00:00\")")
 %FeelEx.Value{value: ~T[09:00:00], type: :time}
 iex> FeelEx.evaluate("duration(\"PT1H\") + time(\"08:00:00@Europe/Paris\")")
-%FeelEx.Value{value: {~T[09:00:00], "Europe/Paris"}, type: :context}
+%FeelEx.Value{value: {~T[09:00:00], "+01:00", "Europe/Paris"}, type: :time}
 iex> FeelEx.evaluate("duration(\"PT1H\") + time(\"08:00:00+01:00\")")
 %FeelEx.Value{value: {~T[09:00:00], "+01:00"}, type: :time}
 ```
@@ -948,7 +943,7 @@ iex> FeelEx.evaluate("time(\"08:00:00+01:00\") - time(\"06:00:01+01:00\")")
  type: :days_time_duration
 }
 iex> FeelEx.evaluate("time(\"08:00:00+01:00\") - time(\"06:00:01-01:00\")")
-[warning] [Elixir.FeelEx.Expression][do_subtract/2] Cannot subtract %FeelEx.Value{value: {~T[08:00:00], "+01:00"}, type: :time} with %FeelEx.Value{value: {~T[06:00:01], "-01:00"}, type: :time}.
+[warning] [Elixir.FeelEx.Expression.Evaluator][do_subtract/2] Cannot subtract %FeelEx.Value{value: {~T[08:00:00], "+01:00"}, type: :time} with %FeelEx.Value{value: {~T[06:00:01], "-01:00"}, type: :time}.
 %FeelEx.Value{value: nil, type: :null}
 iex> FeelEx.evaluate("time(\"08:00:00@Europe/Malta\") - time(\"06:00:01@Europe/Malta\")")
 %FeelEx.Value{
@@ -956,7 +951,7 @@ iex> FeelEx.evaluate("time(\"08:00:00@Europe/Malta\") - time(\"06:00:01@Europe/M
  type: :days_time_duration
 }
 iex> FeelEx.evaluate("time(\"08:00:00@Europe/Malta\") - time(\"06:00:01@Europe/Paris\")")
-[warning] [Elixir.FeelEx.Expression][do_subtract/2] Cannot subtract %FeelEx.Value{value: {~T[08:00:00], "+01:00", "Europe/Malta"}, type: :time} with %FeelEx.Value{value: {~T[06:00:01], "+01:00", "Europe/Paris"}, type: :time}.
+[warning] [Elixir.FeelEx.Expression.Evaluator][do_subtract/2] Cannot subtract %FeelEx.Value{value: {~T[08:00:00], "+01:00", "Europe/Malta"}, type: :time} with %FeelEx.Value{value: {~T[06:00:01], "+01:00", "Europe/Paris"}, type: :time}.
 %FeelEx.Value{value: nil, type: :null}
 ```
 
@@ -976,7 +971,7 @@ iex> FeelEx.evaluate("date and time(\"2025-01-01T08:00:00+01:00\") - date and ti
   type: :days_time_duration
 }
 iex> FeelEx.evaluate("date and time(\"2025-01-01T08:00:00+01:00\") - date and time(\"2024-01-01T06:00:01-01:00\")")
-[warning] [Elixir.FeelEx.Expression][do_subtract/2] Cannot subtract %FeelEx.Value{value: {~N[2025-01-01 08:00:00], "+01:00"}, type: :datetime} with %FeelEx.Value{value: {~N[2024-01-01 06:00:01], "-01:00"}, type: :datetime}.
+[warning] [Elixir.FeelEx.Expression.Evaluator][do_subtract/2] Cannot subtract %FeelEx.Value{value: {~N[2025-01-01 08:00:00], "+01:00"}, type: :datetime} with %FeelEx.Value{value: {~N[2024-01-01 06:00:01], "-01:00"}, type: :datetime}.
 %FeelEx.Value{value: nil, type: :null}
 iex> FeelEx.evaluate("date and time(\"2025-01-01T08:00:00@Europe/Malta\") - date and time(\"2024-01-01T06:00:01@Europe/Malta\")")
 %FeelEx.Value{
@@ -984,7 +979,7 @@ iex> FeelEx.evaluate("date and time(\"2025-01-01T08:00:00@Europe/Malta\") - date
   type: :days_time_duration
 }
 iex> FeelEx.evaluate("date and time(\"2025-01-01T08:00:00@Europe/Malta\") - date and time(\"2024-01-01T06:00:01@Europe/Paris\")")
-[warning] [Elixir.FeelEx.Expression][do_subtract/2] Cannot subtract %FeelEx.Value{value: {~N[2025-01-01 08:00:00], "+01:00", "Europe/Malta"}, type: :datetime} with %FeelEx.Value{value: {~N[2024-01-01 06:00:01], "+01:00", "Europe/Paris"}, type: :datetime}.
+[warning] [Elixir.FeelEx.Expression.Evaluator][do_subtract/2] Cannot subtract %FeelEx.Value{value: {~N[2025-01-01 08:00:00], "+01:00", "Europe/Malta"}, type: :datetime} with %FeelEx.Value{value: {~N[2024-01-01 06:00:01], "+01:00", "Europe/Paris"}, type: :datetime}.
 %FeelEx.Value{value: nil, type: :null}
 ```
 
@@ -1264,7 +1259,7 @@ iex(12)> FeelEx.evaluate("@\"2021-01-01T08:01:05@Europe/Malta\".second")
 iex> FeelEx.evaluate("@\"08:01:05+01:32\".time offset")
 %FeelEx.Value{value: %Duration{hour: 1, minute: 32}, type: :days_time_duration}
 iex> FeelEx.evaluate("time(\"08:01:05-02:21\").time offset")
-%FeelEx.Value{value: %Duration{hour: -2, minute: -21}
+%FeelEx.Value{value: %Duration{hour: -2, minute: -21}, type: :days_time_duration}
 iex> FeelEx.evaluate("time(\"08:01:05-01@Europe/Malta\").time offset")
 %FeelEx.Value{value: %Duration{hour: 1}, type: :days_time_duration}
 iex> FeelEx.evaluate("@\"08:01:05@Europe/Malta\".time offset")
