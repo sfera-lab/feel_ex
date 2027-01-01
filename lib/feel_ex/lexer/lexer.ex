@@ -143,6 +143,7 @@ defmodule FeelEx.Lexer do
   end
 
   defp is_char_whitespace?(<<10::utf8>>), do: true
+  defp is_char_whitespace?("\r\n"), do: true
   defp is_char_whitespace?(<<32::utf8>>), do: true
   defp is_char_whitespace?(_), do: false
 
@@ -246,13 +247,17 @@ defmodule FeelEx.Lexer do
     })
   end
 
-  defp increment_line_number_with_line_feed("\n", line_number) when is_integer(line_number) do
+  defp increment_line_number_with_line_feed(symbol, line_number)
+       when symbol in ["\n", "\r\n"] and is_integer(line_number) do
     line_number + 1
   end
 
   defp increment_line_number_with_line_feed(_, line_number) when is_integer(line_number) do
     line_number
   end
+
+  # String.at/2 returns a Windows line ending as a single symbol
+  defp get_transition_type("\r\n"), do: :line_feed
 
   defp get_transition_type(<<x::utf8>>) do
     cond do

@@ -25,6 +25,12 @@ defmodule FeelEx.LexerTest do
     end
   end
 
+  test "Windows line endings are new lines" do
+    assert_feel_result("1 // a\r\n+ 1", 2, :number)
+    assert_feel_result("1\r\n+1", 2, :number)
+    assert_feel_result("\"a\r\nb\"", "a\r\nb", :string)
+  end
+
   test "unterminated input and unknown characters raise" do
     for expression <- ["\"abc", "\"abc\\\"", "1 /* abc", "1 % 2"] do
       assert_raise ArgumentError, ~r/Unrecognised lexeme/, fn -> FeelEx.evaluate(expression) end
